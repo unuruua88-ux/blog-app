@@ -15,13 +15,17 @@ async function send(method: string, data: object) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   });
-  if (!res.ok) throw new Error('Үйлдэл амжилтгүй боллоо');
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    throw new Error(body?.error ?? 'Үйлдэл амжилтгүй боллоо');
+  }
 }
 
 export default function Home() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
+  const [password, setPassword] = useState('');
   const [editId, setEditId] = useState<number | null>(null);
   const [error, setError] = useState('');
 
@@ -40,9 +44,9 @@ export default function Home() {
     setError('');
     try {
       if (editId === null) {
-        await send('POST', { title, content });
+        await send('POST', { title, content, password });
       } else {
-        await send('PUT', { id: editId, title, content });
+        await send('PUT', { id: editId, title, content, password });
       }
       clearForm();
       setPosts(await getPosts());
@@ -61,7 +65,7 @@ export default function Home() {
     if (!confirm('Энэ бичлэгийг устгах уу?')) return;
     setError('');
     try {
-      await send('DELETE', { id });
+      await send('DELETE', { id, password });
       if (editId === id) clearForm();
       setPosts(await getPosts());
     } catch (err) {
@@ -88,6 +92,15 @@ export default function Home() {
           required
           value={content}
           onChange={(e) => setContent(e.target.value)}
+        />
+        <input
+          className="rounded border p-2"
+          type="password"
+          placeholder="Нууц үг (нэмэх, засах, устгахад хэрэгтэй)"
+          autoComplete="current-password"
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
         />
         <button className="rounded bg-blue-600 p-2 text-white">
           {editId === null ? 'Нэмэх' : 'Хадгалах'}
