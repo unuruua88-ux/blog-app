@@ -1,3 +1,8 @@
+# Миний блог
+
+- **Амьд сайт:** https://blog-app-sigma-steel.vercel.app
+- **Код:** https://github.com/unuruua88-ux/blog-app
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
